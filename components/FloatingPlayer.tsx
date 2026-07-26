@@ -23,7 +23,13 @@ export default function FloatingPlayer() {
       >
         <div
           className="w-10 h-10 rounded-full border border-white/50 shadow-sm flex-shrink-0 overflow-hidden relative"
-          style={{ animation: `spin 6s linear infinite`, animationPlayState: isPlaying ? 'running' : 'paused' }}
+          style={{
+            animationName: 'spin',
+            animationDuration: '6s',
+            animationTimingFunction: 'linear',
+            animationIterationCount: 'infinite',
+            animationPlayState: isPlaying ? 'running' : 'paused',
+          }}
         >
           <img src={currentSong.cover} alt="cover" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-black/10" />

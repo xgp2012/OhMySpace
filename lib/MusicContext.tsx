@@ -144,7 +144,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
       {children}
       <audio
         ref={audioRef}
-        src={currentSong?.audioUrl || ''}
+        src={currentSong?.audioUrl}
         muted
         onTimeUpdate={onTimeUpdate}
         onLoadedMetadata={onLoaded}

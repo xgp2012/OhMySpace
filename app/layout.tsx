@@ -4,6 +4,8 @@ import { MusicProvider } from '@/lib/MusicContext'
 import FloatingPlayer from '@/components/FloatingPlayer'
 import ClickEffect from '@/components/ClickEffect'
 import WindyGrass from '@/components/WindyGrass'
+import BackgroundImage from '@/components/BackgroundImage'
+import Footer from '@/components/Footer'
 
 export const metadata = {
   title: 'OhMySpace - 个人主页',
@@ -43,10 +45,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#7c4dff]/20 dark:bg-[#7c4dff]/10 blur-[100px] rounded-full mix-blend-overlay" />
           </div>
 
+          <BackgroundImage />
           <WindyGrass />
           <ClickEffect />
 
-          <div className="relative z-10">{children}</div>
+          <div className="relative z-10 flex flex-col min-h-screen">
+            <div className="flex-1">{children}</div>
+            <Footer />
+          </div>
 
           <FloatingPlayer />
         </MusicProvider>
