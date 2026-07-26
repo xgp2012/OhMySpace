@@ -151,13 +151,50 @@ docker run -p 3000:3000 ohmyspace
 
 零配置，直接导入 Git 仓库即可。
 
-### Cloudflare Pages / 静态平台
+### Cloudflare Pages
+
+推荐方式，零服务端依赖，全球 CDN 加速。
+
+#### 方式一：通过 Git 接入（推荐）
+
+1. 推送代码到 GitHub
+2. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com) → Workers & Pages → 创建 → Pages → 连接 Git
+3. 选择 OhMySpace 仓库，配置如下：
+
+| 配置项 | 值 |
+|--------|----|
+| 框架预设 | **Next.js**（或选择 **None**） |
+| 构建命令 | `NEXT_PUBLIC_STATIC_EXPORT=true npm run build` |
+| 输出目录 | `out` |
+| 根目录 | `/` |
+
+4. 点击 **保存并部署**，Cloudflare 会自动构建并部署
+5. 后续每次推送 `main` / `master` 分支自动触发重部署
+
+#### 方式二：Wrangler CLI 部署
 
 ```bash
+# 安装 Wrangler
+npm install -g wrangler
+
+# 登录（浏览器授权）
+wrangler login
+
+# 构建静态导出
 NEXT_PUBLIC_STATIC_EXPORT=true npm run build
+
+# 部署 out/ 目录到 Cloudflare Pages
+wrangler pages deploy out --project-name=ohmyspace
 ```
 
-输出 `out/` 目录，部署到任意静态托管平台。
+首次部署会创建项目并输出预览 URL，可在 Cloudflare Dashboard 中绑定自定义域名。
+
+#### 注意事项
+
+- **静态导出**：所有页面在构建时预渲染，博客文章需在构建前写入 `content/posts/`
+- **音乐数据**：歌曲信息在构建时从网易云 API 拉取，构建后不会更新
+- **主题 / 背景设置**：用户偏好存储在浏览器 `localStorage`，不受部署影响
+- **环境变量**：无需设置任何环境变量即可部署
 
 ### 自托管 Node 服务器
 
