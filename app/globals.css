@@ -1,0 +1,220 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-body-from: #070b1a;
+  --bg-body-via: #0d1b2a;
+  --bg-body-to: #1a2a3a;
+  --bg-card: rgba(10, 20, 38, 0.55);
+  --bg-card-solid: #0d1b2a;
+  --text-primary: #e0edf5;
+  --text-secondary: rgba(160, 195, 225, 0.5);
+  --text-muted: rgba(160, 195, 225, 0.35);
+  --text-label: rgba(140, 180, 220, 0.4);
+  --text-nav: rgba(160, 195, 225, 0.5);
+  --text-lyric: rgba(160, 195, 225, 0.3);
+  --text-lyric-prev: rgba(160, 195, 225, 0.55);
+  --text-lyric-active: #64b5f6;
+  --border-color: rgba(100, 180, 255, 0.08);
+  --border-light: rgba(255, 255, 255, 0.04);
+  --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --card-shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.45);
+  --inset-top: rgba(255, 255, 255, 0.04);
+  --inset-bottom: rgba(0, 0, 0, 0.2);
+  --glow-bg: rgba(66, 153, 255, 0.12);
+  --scrollbar-thumb: rgba(100, 180, 255, 0.15);
+  --post-code-bg: rgba(10, 20, 38, 0.7);
+}
+
+[data-theme="light"] {
+  --bg-body-from: #eef3f8;
+  --bg-body-via: #e3eaf2;
+  --bg-body-to: #d8e1ec;
+  --bg-card: rgba(255, 255, 255, 0.72);
+  --bg-card-solid: #f0f4f8;
+  --text-primary: #1a2332;
+  --text-secondary: rgba(60, 85, 110, 0.55);
+  --text-muted: rgba(60, 85, 110, 0.35);
+  --text-label: rgba(60, 85, 110, 0.45);
+  --text-nav: rgba(60, 85, 110, 0.5);
+  --text-lyric: rgba(60, 85, 110, 0.3);
+  --text-lyric-prev: rgba(60, 85, 110, 0.55);
+  --text-lyric-active: #4299ff;
+  --border-color: rgba(100, 150, 200, 0.12);
+  --border-light: rgba(0, 0, 0, 0.04);
+  --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  --card-shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.12);
+  --inset-top: rgba(255, 255, 255, 0.6);
+  --inset-bottom: rgba(0, 0, 0, 0.06);
+  --glow-bg: rgba(66, 153, 255, 0.06);
+  --scrollbar-thumb: rgba(60, 85, 110, 0.2);
+  --post-code-bg: rgba(10, 20, 38, 0.7);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, var(--bg-body-from), var(--bg-body-via), var(--bg-body-to));
+  color: var(--text-primary);
+  transition: background 0.3s ease;
+  min-height: 100vh;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+
+.theme-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-nav);
+  transition: all 0.25s ease;
+}
+.theme-btn:hover {
+  background: rgba(66, 153, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.card {
+  position: relative;
+  background: var(--bg-card);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow:
+    var(--card-shadow),
+    0 1px 0 var(--inset-top) inset,
+    0 -1px 0 var(--inset-bottom) inset;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(100, 180, 255, 0.15), transparent);
+  pointer-events: none;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    var(--card-shadow-hover),
+    0 1px 0 var(--inset-top) inset,
+    0 -1px 0 var(--inset-bottom) inset;
+}
+
+.card-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--text-label);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.nav-link {
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--text-nav);
+  transition: all 0.25s ease;
+}
+.nav-link:hover, .nav-link.active {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(66, 153, 255, 0.15), rgba(124, 77, 255, 0.1));
+}
+
+.profile-card {
+  position: relative;
+  background: var(--bg-card);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 20px;
+  padding: 36px 24px;
+  box-shadow:
+    var(--card-shadow),
+    0 1px 0 var(--inset-top) inset,
+    0 -1px 0 var(--inset-bottom) inset;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  overflow: hidden;
+}
+.profile-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 1.5px;
+  background: linear-gradient(135deg, rgba(66,153,255,0.4), rgba(124,77,255,0.1), rgba(66,153,255,0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.profile-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    var(--card-shadow-hover),
+    0 1px 0 var(--inset-top) inset;
+}
+.profile-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(66,153,255,0.5), transparent);
+  pointer-events: none;
+}
+
+.profile-link {
+  display: block;
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text-label);
+  background: var(--border-light);
+  border: 1px solid var(--border-color);
+  transition: all 0.25s ease;
+}
+.profile-link:hover {
+  color: #fff;
+  background: linear-gradient(135deg, #4299ff, #7c4dff);
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(66, 153, 255, 0.3);
+}
+
+.blog-card {
+  display: block;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--card-shadow), 0 1px 0 var(--inset-top) inset, 0 -1px 0 var(--inset-bottom) inset;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  text-decoration: none;
+  overflow: hidden;
+}
+.blog-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover), 0 1px 0 var(--inset-top) inset, 0 -1px 0 var(--inset-bottom) inset;
+}
