@@ -16,7 +16,7 @@ export default function BackgroundImage() {
       fetchRandomBg().then((url) => {
         setBgUrl(url)
         setStoredBg(url)
-      })
+      }).catch(() => {})
     }
   }, [])
 

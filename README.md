@@ -4,13 +4,15 @@
 
 ## 特性
 
+- **四套主题** — OhMySpace 深色/浅色 + Metro 极简深色/浅色，浮动面板切换，`localStorage` 持久化
+- **背景图片** — 随机图床 + 本地缓存，支持自定义 API 源
 - **实时时钟** — 零漂移 `setTimeout` 秒级对齐
 - **IP 地理位置** — 主备多 API 容错，展示 IP/地区/ISP/ASN
 - **网易云音乐播放器** — 双曲切换、LRC 歌词同步滚动、渐变色进度条
 - **浮动音乐播放器** — 全局可拖拽悬浮球，首页隐藏
 - **雨滴背景** — 35 枚 CSS 动画雨滴
-- **玻璃拟态 UI** — `backdrop-filter: blur(24px)` + 多层阴影 + 渐变边框
-- **明暗主题** — 日夜切换 + 视觉动画圆盘，`localStorage` 持久化
+- **玻璃拟态 UI** — `backdrop-filter: blur(24px)` + 多层阴影 + 渐变边框（OhMySpace 主题）
+- **极简直角 UI** — 纯色无阴影、直角卡片（Metro 主题）
 - **博客系统** — Markdown 文件驱动，标签分类，全文搜索
 - **点击涟漪效果** — Canvas 水波纹
 - **风动草地** — 底部草动画
@@ -39,9 +41,20 @@ npm install
 npm run dev       # 开发服务器 → http://localhost:3000
 npm run build     # 构建 → .next/
 npm run start     # 启动产物
+npm run editor    # 独立 GUI 编辑器 → http://localhost:4000
 ```
 
 ## 博客写作
+
+### 方式一：GUI 编辑器
+
+```bash
+npm run editor
+```
+
+打开 `http://localhost:4000`，指定项目文件夹路径后，可在可视化界面中新建、编辑、删除文章，以及修改站点配置。
+
+### 方式二：手写 Markdown
 
 在 `content/posts/` 下创建 `.md` 文件：
 
@@ -59,13 +72,24 @@ draft: false
 正文内容 **Markdown** 格式。
 ```
 
-## 首页配置
+## 站点配置
 
-编辑 `app/page.tsx`：
+编辑 `config/site.json`（或通过 GUI 编辑器）：
 
-- **个人信息** — 修改 `ProfileCard` 中的名称、头衔、简介
-- **社交链接** — 修改 `profile-link` 的 `href` 和目标
-- **网易云音乐** — 修改 `SONG_IDS` 数组中的歌曲 ID
+```json
+{
+  "songIds": ["3381858432", "3396990498"],
+  "authorName": "你的名字",
+  "authorTitle": "全栈开发者",
+  "authorBio": "热爱开源与技术分享。",
+  "avatarUrl": "",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com" },
+    { "label": "邮件", "url": "mailto:hello@example.com" }
+  ],
+  "bgApi": "https://t.alcy.cc/fj"
+}
+```
 
 ## 项目结构
 
@@ -74,15 +98,17 @@ ohmyspace/
 ├── app/
 │   ├── layout.tsx          # 根布局 + MusicProvider + 全局效果
 │   ├── page.tsx            # 首页（服务端组件）
-│   ├── globals.css         # Tailwind + CSS 变量 + 卡片样式
+│   ├── globals.css         # Tailwind + CSS 变量 + 主题系统
 │   └── blog/
 │       ├── page.tsx        # 博客列表（含搜索框）
 │       └── [slug]/
 │           └── page.tsx    # 博客详情
 ├── components/
+│   ├── BackgroundImage.tsx # 随机背景图 + 控制按钮
 │   ├── Header.tsx          # 导航栏（路由高亮）
 │   ├── ThemeToggle.tsx     # 主题切换按钮
-│   ├── ThemeBlock.tsx      # 日夜切换视觉块
+│   ├── ThemeSelector.tsx   # 浮动主题面板选择器
+│   ├── ThemeBlock.tsx      # 明暗切换视觉块
 │   ├── ClockCard.tsx       # 实时时钟
 │   ├── RainBackground.tsx  # CSS 雨滴动画
 │   ├── IpCard.tsx          # IP 地理位置
@@ -93,12 +119,19 @@ ohmyspace/
 │   ├── WindyGrass.tsx      # 风动草地
 │   ├── PageTransition.tsx  # 页面入场动画
 │   ├── SearchBar.tsx       # 文章搜索
+│   ├── Footer.tsx          # 页脚技术栈标记
 │   └── SiteDashboard.tsx   # 站点统计
 ├── content/posts/          # 博客 Markdown
+├── config/
+│   └── site.json           # 站点配置（歌单、作者、链接、背景 API）
 ├── lib/
 │   ├── MusicContext.tsx    # 音乐状态共享
 │   ├── posts.ts            # 博客文件读取
-│   └── theme.ts            # 主题管理 hook
+│   ├── theme.ts            # 多主题管理 hook
+│   └── background.ts       # 背景图状态管理
+├── tools/editor/
+│   ├── server.mjs          # 独立 GUI 编辑器服务器
+│   └── index.html          # 编辑器前端
 ├── public/
 ├── next.config.ts          # standalone/export 多平台配置
 ├── Dockerfile              # 自托管部署

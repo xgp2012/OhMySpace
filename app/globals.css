@@ -27,7 +27,8 @@
   --post-code-bg: rgba(10, 20, 38, 0.7);
 }
 
-[data-theme="light"] {
+[data-theme="light"],
+[data-theme="ohmyspace-light"] {
   --bg-body-from: #eef3f8;
   --bg-body-via: #e3eaf2;
   --bg-body-to: #d8e1ec;
@@ -50,6 +51,57 @@
   --glow-bg: rgba(66, 153, 255, 0.06);
   --scrollbar-thumb: rgba(60, 85, 110, 0.2);
   --post-code-bg: rgba(10, 20, 38, 0.7);
+}
+
+[data-theme="metro"],
+[data-theme="metro-dark"] {
+  --bg-body-from: #1a1a2e;
+  --bg-body-via: #1a1a2e;
+  --bg-body-to: #1a1a2e;
+  --bg-card: #252540;
+  --bg-card-solid: #252540;
+  --text-primary: #e8e8e8;
+  --text-secondary: #999;
+  --text-muted: #666;
+  --text-label: #888;
+  --text-nav: #999;
+  --text-lyric: #555;
+  --text-lyric-prev: #888;
+  --text-lyric-active: #00aba9;
+  --border-color: #3a3a50;
+  --border-light: #2a2a40;
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --inset-top: transparent;
+  --inset-bottom: transparent;
+  --glow-bg: rgba(0, 171, 169, 0.1);
+  --scrollbar-thumb: #3a3a50;
+  --post-code-bg: #1e1e36;
+}
+
+[data-theme="metro-light"] {
+  --bg-body-from: #f8f8f8;
+  --bg-body-via: #f8f8f8;
+  --bg-body-to: #f8f8f8;
+  --bg-card: #ffffff;
+  --bg-card-solid: #ffffff;
+  --text-primary: #1a1a1a;
+  --text-secondary: #999;
+  --text-muted: #ccc;
+  --text-label: #aaa;
+  --text-nav: #999;
+  --text-lyric: #ddd;
+  --text-lyric-prev: #999;
+  --text-lyric-active: #00aba9;
+  --border-color: #e8e8e8;
+  --border-light: #f0f0f0;
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --inset-top: transparent;
+  --inset-bottom: transparent;
+  --glow-bg: rgba(0, 171, 169, 0.04);
+  --scrollbar-thumb: #ddd;
+  --post-code-bg: #fafafa;
 }
 
 * {
@@ -217,4 +269,29 @@ body {
 .blog-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--card-shadow-hover), 0 1px 0 var(--inset-top) inset, 0 -1px 0 var(--inset-bottom) inset;
+}
+
+/* ── Metro theme overrides ── */
+[data-theme^="metro"] .card,
+[data-theme^="metro"] .profile-card,
+[data-theme^="metro"] .blog-card,
+[data-theme^="metro"] .card-label {
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+[data-theme^="metro"] .card::before,
+[data-theme^="metro"] .profile-card::before,
+[data-theme^="metro"] .profile-card::after {
+  display: none;
+}
+[data-theme^="metro"] .profile-card {
+  padding: 28px 24px;
+}
+[data-theme^="metro"] .nav-link {
+  border-radius: 0;
+}
+[data-theme^="metro"] .profile-link {
+  border-radius: 0;
 }

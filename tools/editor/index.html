@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OhMySpace Editor</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0e1a;color:#e0e6f0;min-height:100vh}
+header{background:linear-gradient(135deg,#0d1b2a,#1b2838);border-bottom:1px solid rgba(66,153,255,0.12);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header h1{font-size:18px;font-weight:700;background:linear-gradient(135deg,#4299ff,#7c4dff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.project-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.project-bar input{padding:6px 12px;border-radius:8px;border:1px solid rgba(66,153,255,0.15);background:rgba(255,255,255,0.04);color:#e0e6f0;font-size:13px;width:320px;max-width:100%;outline:none}
+.project-bar input:focus{border-color:#4299ff}
+.project-bar button,.btn{padding:6px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-primary{background:linear-gradient(135deg,#4299ff,#7c4dff);color:#fff}
+.btn-primary:hover{opacity:.9}
+.btn-ghost{background:rgba(66,153,255,0.1);color:#8ab4ff}
+.btn-ghost:hover{background:rgba(66,153,255,0.18)}
+.btn-danger{background:rgba(239,68,68,0.15);color:#ef4444}
+.btn-danger:hover{background:rgba(239,68,68,0.25)}
+.project-status{font-size:12px;color:#4ade80;display:none}
+.project-status.show{display:inline}
+
+.layout{display:flex;padding:20px 24px;gap:20px;min-height:calc(100vh - 64px)}
+.sidebar{width:180px;flex-shrink:0;display:flex;flex-direction:column;gap:4px}
+.sidebar button{text-align:left;padding:10px 14px;border-radius:10px;border:none;font-size:13px;cursor:pointer;transition:all .15s;background:transparent;color:#8892a4}
+.sidebar button:hover{background:rgba(66,153,255,0.06);color:#c8d0e0}
+.sidebar button.active{background:rgba(66,153,255,0.12);color:#4299ff;font-weight:600}
+.main{flex:1;min-width:0}
+.section{display:none}
+.section.active{display:block}
+.card{background:rgba(255,255,255,0.03);border:1px solid rgba(66,153,255,0.08);border-radius:14px;padding:20px;margin-bottom:16px}
+.card h2{font-size:16px;font-weight:600;margin-bottom:16px;color:#c8d0e0}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:#6b7a8e;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.field input,.field textarea{width:100%;padding:8px 12px;border-radius:8px;border:1px solid rgba(66,153,255,0.12);background:rgba(255,255,255,0.04);color:#e0e6f0;font-size:13px;outline:none;transition:border-color .15s;font-family:inherit}
+.field input:focus,.field textarea:focus{border-color:#4299ff}
+.field textarea{resize:vertical;min-height:60px;font-family:inherit}
+.field textarea.code{font-family:'SF Mono','Fira Code','Cascadia Code',monospace;font-size:12px;line-height:1.6}
+.toast{position:fixed;bottom:24px;right:24px;background:#1a2332;border:1px solid rgba(66,153,255,0.15);border-radius:10px;padding:10px 18px;font-size:13px;color:#4ade80;box-shadow:0 8px 32px rgba(0,0,0,.4);transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+.post-list{display:flex;flex-direction:column;gap:4px}
+.post-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;cursor:pointer;transition:background .1s}
+.post-item:hover{background:rgba(66,153,255,0.04)}
+.post-item .title{font-size:13px;color:#c8d0e0}
+.post-item .date{font-size:11px;color:#5a6a7e;margin-left:12px}
+.post-item .actions{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.post-item:hover .actions{opacity:1}
+.post-item .actions button{padding:4px 8px;border-radius:6px;border:none;font-size:11px;cursor:pointer;background:transparent;color:#6b7a8e;transition:color .1s}
+.post-item .actions button:hover{color:#4299ff}
+.post-item .actions button.danger:hover{color:#ef4444}
+.editor-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.editor-toolbar .slug-input{width:160px}
+.editor-toolbar .date-input{width:130px}
+.preview-box{background:rgba(0,0,0,.2);border-radius:8px;padding:16px;min-height:200px;font-size:14px;line-height:1.7;display:none}
+.preview-box.show{display:block}
+.preview-box h1,.preview-box h2,.preview-box h3{margin:.6em 0 .3em;color:#c8d0e0}
+.preview-box p{margin:.5em 0}
+.preview-box code{background:rgba(66,153,255,0.08);padding:2px 6px;border-radius:4px;font-size:12px}
+.preview-box pre{background:rgba(0,0,0,.3);padding:12px;border-radius:8px;overflow-x:auto}
+.preview-box pre code{background:none;padding:0}
+.preview-box img{max-width:100%;border-radius:8px}
+.preview-box a{color:#4299ff}
+.empty-state{text-align:center;padding:40px 0;color:#5a6a7e;font-size:13px}
+.empty-state p{margin-top:8px}
+.link-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.link-row input{flex:1;padding:6px 10px;border-radius:6px;border:1px solid rgba(66,153,255,0.12);background:rgba(255,255,255,0.04);color:#e0e6f0;font-size:12px;outline:none}
+.link-row input:focus{border-color:#4299ff}
+.link-row .link-del{padding:4px 8px;border-radius:6px;border:none;font-size:12px;cursor:pointer;background:transparent;color:#6b7a8e;transition:color .1s}
+.link-row .link-del:hover{color:#ef4444}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>OhMySpace Editor</h1>
+  <div class="project-bar">
+    <input id="projectPath" type="text" placeholder="输入项目文件夹路径…" />
+    <button class="btn btn-primary" onclick="openProject()">打开</button>
+    <span class="project-status" id="projectStatus">✓ 已连接</span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <button class="active" data-tab="settings" onclick="switchTab('settings')">⚙️ 站点设置</button>
+    <button data-tab="posts" onclick="switchTab('posts')">📝 文章管理</button>
+  </nav>
+
+  <div class="main">
+    <!-- Settings -->
+      <div class="section active" id="section-settings">
+      <div class="card">
+        <h2>作者信息</h2>
+        <div class="field">
+          <label>作者名称</label>
+          <input id="cfg-authorName" onchange="markDirty('settings')" />
+        </div>
+        <div class="field">
+          <label>作者头衔</label>
+          <input id="cfg-authorTitle" onchange="markDirty('settings')" />
+        </div>
+        <div class="field">
+          <label>个人简介</label>
+          <textarea rows="3" id="cfg-authorBio" onchange="markDirty('settings')"></textarea>
+        </div>
+        <div class="field">
+          <label>头像链接（留空使用默认）</label>
+          <input id="cfg-avatarUrl" placeholder="https://example.com/avatar.jpg" onchange="markDirty('settings')" />
+        </div>
+      </div>
+      <div class="card">
+        <h2>个人链接</h2>
+        <div id="linksContainer"></div>
+        <button class="btn btn-ghost" onclick="addLink()" style="margin-top:8px">+ 添加链接</button>
+      </div>
+      <div class="card">
+        <h2>音乐播放器</h2>
+        <div class="field">
+          <label>歌曲 ID（每行一个）</label>
+          <textarea rows="4" id="cfg-songIds" class="code" placeholder="3381858432&#10;3396990498" onchange="markDirty('settings')"></textarea>
+        </div>
+        <p style="font-size:11px;color:#6b7a8e;margin-top:8px">⚠️ 仅支持网易云音乐歌曲 ID</p>
+      </div>
+      <div class="card">
+        <h2>背景图片</h2>
+        <div class="field">
+          <label>随机图 API 地址</label>
+          <input id="cfg-bgApi" placeholder="https://t.alcy.cc/fj" onchange="markDirty('settings')" />
+        </div>
+        <p style="font-size:11px;color:#6b7a8e;margin-top:8px">返回图片直链的随机图 API，默认使用 t.alcy.cc</p>
+      </div>
+      <button class="btn btn-primary" onclick="saveConfig()">保存设置</button>
+    </div>
+
+    <!-- Posts -->
+    <div class="section" id="section-posts">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">文章列表</h2>
+          <button class="btn btn-primary" onclick="newPost()">+ 新建</button>
+        </div>
+        <div id="postList" class="post-list">
+          <div class="empty-state">
+            <div style="font-size:32px;margin-bottom:8px">📄</div>
+            <p>暂无文章，点击上方按钮创建</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="editorPanel" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0" id="editorTitle">新建文章</h2>
+          <button class="btn btn-ghost" onclick="closeEditor()">✕ 关闭</button>
+        </div>
+        <div class="editor-toolbar">
+          <div class="field" style="margin:0;flex:1">
+            <input id="post-slug" class="slug-input" placeholder="标识 (slug)" style="width:100%" />
+          </div>
+          <div class="field" style="margin:0">
+            <input id="post-date" type="date" class="date-input" />
+          </div>
+          <button class="btn btn-ghost" onclick="togglePreview()">预览</button>
+        </div>
+        <div class="field">
+          <input id="post-title" placeholder="文章标题" />
+        </div>
+        <div class="field">
+          <textarea id="post-content" rows="18" class="code" placeholder="支持 Markdown 语法&#10;&#10;# 标题&#10;**粗体** *斜体*"></textarea>
+        </div>
+        <div class="preview-box" id="previewBox"></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-primary" onclick="savePost()">保存文章</button>
+          <button class="btn btn-danger" id="deletePostBtn" onclick="deletePost()" style="display:none">删除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentProject = ''
+let configDirty = false
+let editingSlug = null
+let previewVisible = false
+
+// Retrieve saved path
+const savedPath = localStorage.getItem('editor-project-path')
+if (savedPath) {
+  document.getElementById('projectPath').value = savedPath
+  openProject()
+}
+
+async function api(method, path, body) {
+  const opts = { method, headers: {} }
+  if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body) }
+  const res = await fetch(path, opts)
+  return res.json()
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast')
+  el.textContent = msg
+  el.classList.add('show')
+  setTimeout(() => el.classList.remove('show'), 2200)
+}
+
+function markDirty(section) {
+  if (section === 'settings') configDirty = true
+}
+
+async function openProject() {
+  const input = document.getElementById('projectPath')
+  const dir = input.value.trim()
+  if (!dir) return toast('请输入项目路径')
+  const res = await api('POST', '/api/open', { dir })
+  if (res.error) return toast(res.error)
+  currentProject = res.path
+  localStorage.setItem('editor-project-path', dir)
+  document.getElementById('projectStatus').classList.add('show')
+  loadAll()
+  toast('已连接项目')
+}
+
+async function loadAll() {
+  await loadConfig()
+  await loadPosts()
+}
+
+// ── Config ──
+async function loadConfig() {
+  const cfg = await api('GET', '/api/config')
+  if (cfg.error) return
+  document.getElementById('cfg-authorName').value = cfg.authorName || ''
+  document.getElementById('cfg-authorTitle').value = cfg.authorTitle || ''
+  document.getElementById('cfg-authorBio').value = cfg.authorBio || ''
+  document.getElementById('cfg-avatarUrl').value = cfg.avatarUrl || ''
+  document.getElementById('cfg-songIds').value = (cfg.songIds || []).join('\n')
+  document.getElementById('cfg-bgApi').value = cfg.bgApi || ''
+  renderLinks(cfg.links || [])
+  configDirty = false
+}
+
+function renderLinks(links) {
+  const container = document.getElementById('linksContainer')
+  container.innerHTML = links.map((l, i) => `
+    <div class="link-row">
+      <input class="link-label" value="${esc(l.label)}" placeholder="标签" onchange="markDirty('settings')" />
+      <input class="link-url" value="${esc(l.url)}" placeholder="https://…" onchange="markDirty('settings')" />
+      <button class="link-del" onclick="removeLink(${i})">✕</button>
+    </div>
+  `).join('')
+}
+
+function collectLinks() {
+  const labels = document.querySelectorAll('#linksContainer .link-label')
+  const urls = document.querySelectorAll('#linksContainer .link-url')
+  const links = []
+  for (let i = 0; i < labels.length; i++) {
+    const label = labels[i].value.trim()
+    const url = urls[i].value.trim()
+    if (label && url) links.push({ label, url })
+  }
+  return links
+}
+
+function addLink() {
+  const container = document.getElementById('linksContainer')
+  container.insertAdjacentHTML('beforeend', `
+    <div class="link-row">
+      <input class="link-label" placeholder="标签" onchange="markDirty('settings')" />
+      <input class="link-url" placeholder="https://…" onchange="markDirty('settings')" />
+      <button class="link-del" onclick="this.parentElement.remove();markDirty('settings')">✕</button>
+    </div>
+  `)
+  markDirty('settings')
+}
+
+function removeLink(index) {
+  const rows = document.querySelectorAll('#linksContainer .link-row')
+  if (rows[index]) { rows[index].remove(); markDirty('settings') }
+}
+
+async function saveConfig() {
+  const data = {
+    authorName: document.getElementById('cfg-authorName').value,
+    authorTitle: document.getElementById('cfg-authorTitle').value,
+    authorBio: document.getElementById('cfg-authorBio').value,
+    avatarUrl: document.getElementById('cfg-avatarUrl').value,
+    songIds: document.getElementById('cfg-songIds').value.split('\n').map(s => s.trim()).filter(Boolean),
+    links: collectLinks(),
+    bgApi: document.getElementById('cfg-bgApi').value,
+  }
+  const res = await api('PUT', '/api/config', data)
+  if (res.success) { configDirty = false; toast('设置已保存') }
+  else toast('保存失败')
+}
+
+// ── Posts ──
+async function loadPosts() {
+  const res = await api('GET', '/api/posts')
+  const list = document.getElementById('postList')
+  if (!res.posts || res.posts.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div style="font-size:32px;margin-bottom:8px">📄</div><p>暂无文章，点击上方按钮创建</p></div>'
+    return
+  }
+  list.innerHTML = res.posts.map(p => `
+    <div class="post-item" onclick="loadPost('${p.slug}')">
+      <div><span class="title">${esc(p.title || p.slug)}</span><span class="date">${p.date}</span></div>
+      <div class="actions">
+        <button onclick="event.stopPropagation();loadPost('${p.slug}')">编辑</button>
+        <button class="danger" onclick="event.stopPropagation();confirmDelete('${p.slug}')">删除</button>
+      </div>
+    </div>
+  `).join('')
+}
+
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+function newPost() {
+  editingSlug = null
+  document.getElementById('editorPanel').style.display = 'block'
+  document.getElementById('editorTitle').textContent = '新建文章'
+  document.getElementById('post-slug').value = ''
+  document.getElementById('post-title').value = ''
+  document.getElementById('post-date').value = new Date().toISOString().slice(0, 10)
+  document.getElementById('post-content').value = ''
+  document.getElementById('deletePostBtn').style.display = 'none'
+  previewVisible = false
+  document.getElementById('previewBox').classList.remove('show')
+  document.getElementById('previewBox').style.display = 'none'
+}
+
+async function loadPost(slug) {
+  const res = await api('GET', '/api/posts/' + slug)
+  if (res.error) return toast(res.error)
+  editingSlug = slug
+  document.getElementById('editorPanel').style.display = 'block'
+  document.getElementById('editorTitle').textContent = '编辑：' + slug
+  document.getElementById('post-slug').value = slug
+  document.getElementById('post-title').value = res.title || ''
+  document.getElementById('post-date').value = res.date || new Date().toISOString().slice(0, 10)
+  document.getElementById('post-content').value = res.content || ''
+  document.getElementById('deletePostBtn').style.display = 'inline-block'
+  previewVisible = false
+  document.getElementById('previewBox').classList.remove('show')
+  document.getElementById('previewBox').style.display = 'none'
+}
+
+function closeEditor() {
+  document.getElementById('editorPanel').style.display = 'none'
+}
+
+async function savePost() {
+  const slug = document.getElementById('post-slug').value.trim()
+  const title = document.getElementById('post-title').value.trim()
+  const date = document.getElementById('post-date').value
+  const content = document.getElementById('post-content').value
+  if (!slug) return toast('请输入标识 (slug)')
+  if (!title) return toast('请输入文章标题')
+  if (!content.trim()) return toast('请输入正文')
+  const raw = '---\ntitle: "' + title + '"\ndate: "' + date + '"\n---\n\n' + content.trim()
+  // If slug changed, delete old post first
+  if (editingSlug && editingSlug !== slug) {
+    await api('DELETE', '/api/posts/' + editingSlug)
+  }
+  const res = await api('POST', '/api/posts', { slug, raw })
+  if (res.success) {
+    editingSlug = slug
+    document.getElementById('editorTitle').textContent = '编辑：' + slug
+    document.getElementById('deletePostBtn').style.display = 'inline-block'
+    toast('文章已保存')
+    loadPosts()
+  } else {
+    toast('保存失败')
+  }
+}
+
+async function confirmDelete(slug) {
+  if (!confirm('确定删除「' + slug + '」？')) return
+  await deletePost(slug)
+}
+
+async function deletePost(slug) {
+  slug = slug || editingSlug
+  if (!slug) return
+  const res = await api('DELETE', '/api/posts/' + slug)
+  if (res.success) {
+    if (slug === editingSlug) closeEditor()
+    toast('已删除')
+    loadPosts()
+  }
+}
+
+// ── Preview ──
+function togglePreview() {
+  const box = document.getElementById('previewBox')
+  const textarea = document.getElementById('post-content')
+  previewVisible = !previewVisible
+  if (previewVisible) {
+    box.style.display = 'block'
+    box.classList.add('show')
+    box.innerHTML = renderMarkdown(textarea.value)
+  } else {
+    box.style.display = 'none'
+    box.classList.remove('show')
+  }
+}
+
+function renderMarkdown(md) {
+  // Simple markdown renderer (no dependency)
+  let html = esc(md)
+  // code blocks
+  html = html.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
+  // inline code
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>')
+  // images
+  html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" />')
+  // links
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+  // bold + italic
+  html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>')
+  // headings
+  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>')
+  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>')
+  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>')
+  // horizontal rules
+  html = html.replace(/^---$/gm, '<hr />')
+  // paragraphs
+  html = html.replace(/\n\n/g, '</p><p>')
+  html = '<p>' + html + '</p>'
+  return html
+}
+
+// ── Tab switching ──
+function switchTab(tab) {
+  document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'))
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'))
+  document.querySelector(`.sidebar button[data-tab="${tab}"]`).classList.add('active')
+  document.getElementById('section-' + tab).classList.add('active')
+}
+
+// Keyboard shortcut: Ctrl+S to save
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault()
+    const activeSection = document.querySelector('.section.active')
+    if (activeSection) {
+      if (activeSection.id === 'section-settings') saveConfig()
+      else if (activeSection.id === 'section-posts') {
+        const editor = document.getElementById('editorPanel')
+        if (editor.style.display !== 'none') savePost()
+      }
+    }
+  }
+})
+</script>
+</body>
+</html>

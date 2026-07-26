@@ -1,0 +1,12 @@
+{
+  "songIds": ["3381858432", "3396990498"],
+  "authorName": "你的名字",
+  "authorTitle": "全栈开发者",
+  "authorBio": "热爱开源与技术分享。热衷于使用 React、Node.js、Python 构建优雅的数字产品。",
+  "avatarUrl": "",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com" },
+    { "label": "邮件", "url": "mailto:hello@example.com" }
+  ],
+  "bgApi": "https://t.alcy.cc/fj"
+}

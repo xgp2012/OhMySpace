@@ -80,11 +80,6 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     unmutedRef.current = false
   }, [currentIndex])
 
-  useEffect(() => {
-    if (!audioRef.current) return
-    audioRef.current.volume = volume
-  }, [volume])
-
   const togglePlay = useCallback(() => {
     if (!audioRef.current) return
     if (isPlaying) { audioRef.current.pause(); setIsPlaying(false) }
@@ -95,7 +90,6 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     if (i === currentIndex) return
     setCurrentIndex(i)
     setIsPlaying(true)
-    if (audioRef.current) audioRef.current.play().catch(() => {})
   }, [currentIndex])
 
   const next = useCallback(() => {

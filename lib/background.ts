@@ -1,5 +1,13 @@
 const STORAGE_KEY = 'ohmyspace-bg'
-const BG_API = 'https://t.alcy.cc/fj'
+
+declare global {
+  interface Window { __BG_API__?: string }
+}
+
+function getApiUrl(): string {
+  if (typeof window !== 'undefined' && window.__BG_API__) return window.__BG_API__
+  return 'https://t.alcy.cc/fj'
+}
 
 export function getStoredBg(): string | null {
   if (typeof window === 'undefined') return null
@@ -17,6 +25,6 @@ export function fetchRandomBg(): Promise<string> {
     const img = new Image()
     img.onload = () => resolve(img.currentSrc || img.src)
     img.onerror = () => reject(new Error('bg load failed'))
-    img.src = BG_API
+    img.src = getApiUrl()
   })
 }

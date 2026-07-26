@@ -1,3 +1,5 @@
+import { promises as fs } from 'fs'
+import path from 'path'
 import RainBackground from '@/components/RainBackground'
 import Header from '@/components/Header'
 import ClockCard from '@/components/ClockCard'
@@ -9,7 +11,19 @@ import ThemeBlock from '@/components/ThemeBlock'
 import SiteDashboard from '@/components/SiteDashboard'
 import { getAllPosts } from '@/lib/posts'
 
-const SONG_IDS = ['3381858432', '3396990498']
+const CONFIG_PATH = path.join(process.cwd(), 'config', 'site.json')
+
+export interface SiteLink { label: string; url: string }
+
+export interface SiteConfig {
+  songIds: string[]
+  authorName: string
+  authorTitle: string
+  authorBio: string
+  avatarUrl: string
+  links: SiteLink[]
+  bgApi: string
+}
 
 const FALLBACKS: Record<string, { name: string; artist: string; cover: string }> = {
   '3381858432': {
@@ -52,12 +66,31 @@ async function fetchSongData(id: string) {
   return data
 }
 
+async function readConfig(): Promise<SiteConfig> {
+  try {
+    const raw = await fs.readFile(CONFIG_PATH, 'utf-8')
+    return JSON.parse(raw)
+  } catch {
+    return {
+      songIds: ['3381858432', '3396990498'],
+      authorName: '你的名字',
+      authorTitle: '全栈开发者',
+      authorBio: '热爱开源与技术分享。热衷于使用 React、Node.js、Python 构建优雅的数字产品。',
+      avatarUrl: '',
+      links: [{ label: 'GitHub', url: 'https://github.com' }, { label: '邮件', url: 'mailto:hello@example.com' }],
+      bgApi: 'https://t.alcy.cc/fj',
+    }
+  }
+}
+
 export default async function HomePage() {
-  const songDataList = await Promise.all(SONG_IDS.map(fetchSongData))
+  const config = await readConfig()
+  const songDataList = await Promise.all(config.songIds.map(fetchSongData))
   const posts = getAllPosts()
 
   return (
     <PageTransition>
+      <script dangerouslySetInnerHTML={{ __html: `window.__BG_API__=${JSON.stringify(config.bgApi)}` }} />
       <MusicInit songs={songDataList} />
       <RainBackground />
 
@@ -77,7 +110,7 @@ export default async function HomePage() {
         </div>
 
         <div className="grid grid-cols-[280px_1fr] max-lg:grid-cols-[240px_1fr] max-sm:grid-cols-1 gap-5 items-start">
-          <ProfileCard />
+          <ProfileCard name={config.authorName} title={config.authorTitle} bio={config.authorBio} avatarUrl={config.avatarUrl} links={config.links} />
 
           <div className="flex flex-col gap-5">
             <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-5">
@@ -97,33 +130,38 @@ export default async function HomePage() {
   )
 }
 
-function ProfileCard() {
+function ProfileCard({ name, title, bio, avatarUrl, links }: { name: string; title: string; bio: string; avatarUrl: string; links: SiteLink[] }) {
   return (
     <div className="profile-card flex flex-col items-center gap-5 text-center">
       <div className="w-28 h-28 max-sm:w-24 max-sm:h-24 rounded-2xl bg-gradient-to-br from-[#4299ff] to-[#7c4dff] p-0.5">
         <div
-          className="w-full h-full rounded-2xl flex items-center justify-center text-5xl max-sm:text-4xl"
+          className="w-full h-full rounded-2xl flex items-center justify-center overflow-hidden text-5xl max-sm:text-4xl"
           style={{ background: 'var(--bg-card-solid)' }}
         >
-          👤
+          {avatarUrl ? (
+            <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
+          ) : (
+            <span>👤</span>
+          )}
         </div>
       </div>
       <div>
         <h1 className="text-xl font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
           <span className="bg-gradient-to-r from-[#42a5f5] to-[#7c4dff] bg-clip-text text-transparent">
-            你的名字
+            {name}
           </span>
         </h1>
-        <p className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>全栈开发者</p>
+        <p className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>{title}</p>
       </div>
       <div className="w-10 h-[2px] rounded-full bg-gradient-to-r from-[#4299ff] to-[#7c4dff]" />
-      <p className="text-[13px]" style={{ color: 'var(--text-secondary)', lineHeight: '1.6' }}>
-        热爱开源与技术分享。<br />热衷于使用 React、Node.js、Python 构建优雅的数字产品。
-      </p>
-      <div className="flex flex-col gap-2.5 w-full mt-1">
-        <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="profile-link">GitHub</a>
-        <a href="mailto:hello@example.com" className="profile-link">邮件</a>
-      </div>
+      <p className="text-[13px]" style={{ color: 'var(--text-secondary)', lineHeight: '1.6' }}>{bio}</p>
+      {links.length > 0 && (
+        <div className="flex flex-col gap-2.5 w-full mt-1">
+          {links.map((l, i) => (
+            <a key={i} href={l.url} target="_blank" rel="noopener noreferrer" className="profile-link">{l.label}</a>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

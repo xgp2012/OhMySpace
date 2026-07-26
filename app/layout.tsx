@@ -6,6 +6,7 @@ import ClickEffect from '@/components/ClickEffect'
 import WindyGrass from '@/components/WindyGrass'
 import BackgroundImage from '@/components/BackgroundImage'
 import Footer from '@/components/Footer'
+import ThemeSelector from '@/components/ThemeSelector'
 
 export const metadata = {
   title: 'OhMySpace - 个人主页',
@@ -14,10 +15,12 @@ export const metadata = {
 
 const themeScript = `
   (function(){
-    var key='ohmyspace-theme';
-    var theme=localStorage.getItem(key);
-    if(!theme){theme=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}
-    if(theme==='light'){document.documentElement.setAttribute('data-theme','light')}
+    try{var key='ohmyspace-theme',stored=localStorage.getItem(key),theme;
+    if(stored){theme=stored}else{theme=window.matchMedia('(prefers-color-scheme: light)').matches?'ohmyspace-light':'ohmyspace-dark'}
+    if(theme==='dark')theme='ohmyspace-dark'
+    if(theme==='light')theme='ohmyspace-light'
+    if(theme!=='ohmyspace-dark')document.documentElement.setAttribute('data-theme',theme)
+    if(theme.indexOf('dark')>-1)document.documentElement.classList.add('dark')}catch(e){}
   })()
 `
 
@@ -55,6 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
 
           <FloatingPlayer />
+          <ThemeSelector />
         </MusicProvider>
 
         <style>{`

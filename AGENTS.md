@@ -6,13 +6,15 @@
 npm run dev      # dev server → localhost:3000
 npm run build    # production build (必跑验证)
 npm run start    # start production server
+npm run editor   # standalone GUI editor → http://localhost:4000
 ```
 
 ## Architecture
 
 - **Next.js 15 App Router**, React 19, Tailwind CSS 3, framer-motion
 - **No Vercel dependencies** — zero `@vercel/*` packages. Multi-platform: Docker (`output: standalone` via `NEXT_OUTPUT_STANDALONE=true`), static export (`NEXT_PUBLIC_STATIC_EXPORT=true`), or Vercel (native)
-- **Theme**: CSS variables on `:root` / `[data-theme="light"]` on `<html>`. NOT Tailwind `dark:` class. Use `style={{ color: 'var(--text-*)' }}` in components.
+- **Theme**: CSS variables on `:root` (ohmyspace-dark), `[data-theme="ohmyspace-light"]`, `[data-theme="metro"]` (metro-dark), `[data-theme="metro-light"]` on `<html>`. Tailwind `darkMode: 'class'` — `.dark` class is synced with `data-theme` via inline script + `applyTheme()`. Use `style={{ color: 'var(--text-*)' }}` in components.
+- **Theme system** (`lib/theme.ts`): supports 4 themes: ohmyspace-dark/light, metro-dark/light. `useTheme()` returns `{ theme, family, mode, isDark, isMetro, setTheme, toggleMode, setFamily, cycleTheme }`. Stored in `localStorage('ohmyspace-theme')`.
 
 ## Music State
 
@@ -36,8 +38,8 @@ npm run start    # start production server
 
 ## Component Patterns
 
-- **Client components** that need theme: import `useTheme` from `@/lib/theme` — provides `{ theme, toggle }`. Theme is persisted to `localStorage('ohmyspace-theme')`.
-- **Global effects** (ClickEffect, WindyGrass, FloatingPlayer) are mounted once in `app/layout.tsx`
+- **Client components** that need theme: import `useTheme` from `@/lib/theme` — provides `{ theme, family, mode, isDark, isMetro, setTheme, toggleMode, setFamily, cycleTheme }`. Theme is persisted to `localStorage('ohmyspace-theme')`.
+- **Global effects** (ClickEffect, WindyGrass, FloatingPlayer, BackgroundImage, ThemeSelector) are mounted once in `app/layout.tsx`
 - **SearchBar** is placed in `app/blog/page.tsx` (blog list), not on the home page. It receives `posts` from `getAllPosts()`.
 - **PageTransition** wraps page content for framer-motion entrance animation
 
@@ -52,6 +54,9 @@ npm run start    # start production server
 | `lib/posts.ts` | Blog post filesystem reader |
 | `app/globals.css` | CSS variables (dark/light) + card class utilities |
 | `next.config.ts` | `standalone` / `unoptimized` via env vars |
+| `config/site.json` | Central site config (song IDs, author, links, bgApi) |
+| `lib/background.ts` | Background image state + `fetchRandomBg()` via Image element |
+| `tools/editor/server.mjs` | Standalone local GUI editor (port 4000) |
 
 ## Constraints
 
